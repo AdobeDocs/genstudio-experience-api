@@ -3,7 +3,7 @@
   "info": {
     "title": "GenStudio API",
     "description": "API for Adobe GenStudio for Performance Marketing users to retrieve approved GenStudio experiences.\n\n**Experimental API**: These endpoints are experimental and require the `X-Adobe-Accept-Experimental: 1` header on every request. Requests without this header will receive a `400 Bad Request` response. This header signals that the consumer acknowledges the experimental nature of these APIs and that breaking changes may occur without prior notice. Note: this header requirement is temporary and will be removed once the API graduates to stable.",
-    "version": "20260604T191236Z",
+    "version": "20260716T203203Z",
     "license": {
       "name": "Adobe Proprietary",
       "url": "https://www.adobe.com/legal/terms.html"
@@ -11,17 +11,32 @@
   },
   "components": {
     "schemas": {
+      "ChannelInput": {
+        "type": "string",
+        "enum": [
+          "email",
+          "meta",
+          "meta_organic",
+          "display",
+          "ctv",
+          "linkedin",
+          "linkedin_organic",
+          "tiktok",
+          "chatgpt",
+          "youtube"
+        ]
+      },
       "AssetReference": {
         "type": "object",
         "properties": {
           "assetId": {
-            "type": "string",
-            "description": "The raw composite asset identifier. Uniquely identifies the asset across GenStudio organizations. For assets that originate in a different GenStudio organization than the experience, use this value to look up or retrieve the asset directly."
+            "description": "The raw composite asset identifier. Uniquely identifies the asset across GenStudio organizations. For assets that originate in a different GenStudio organization than the experience, use this value to look up or retrieve the asset directly.",
+            "type": "string"
           },
           "url": {
+            "description": "The asset URL. For same-organization assets (proxied through this API and token-backed), this will be a pre-signed download URL. For cross-organization assets (typical for email and display channel experiences), this will be a best-effort direct delivery URL with no embedded token. For publicly accessible assets only. May return 401/403 for private assets; use assetId to retrieve those independently. Absent when the asset reference is a bare URN with no delivery host information.",
             "type": "string",
-            "format": "uri",
-            "description": "The asset URL. For same-organization assets (proxied through this API and token-backed), this will be a pre-signed download URL. For cross-organization assets (typical for email and display channel experiences), this will be a best-effort direct delivery URL with no embedded token. For publicly accessible assets only. May return 401/403 for private assets; use assetId to retrieve those independently. Absent when the asset reference is a bare URN with no delivery host information."
+            "format": "uri"
           },
           "mimeType": {
             "type": "string"
@@ -33,18 +48,21 @@
         "type": "object",
         "properties": {
           "assetId": {
-            "type": "string",
-            "description": "The raw composite asset identifier. Uniquely identifies the asset across GenStudio organizations. For assets that originate in a different GenStudio organization than the experience, use this value to look up or retrieve the asset directly."
+            "description": "The raw composite asset identifier. Uniquely identifies the asset across GenStudio organizations. For assets that originate in a different GenStudio organization than the experience, use this value to look up or retrieve the asset directly.",
+            "type": "string"
           },
           "url": {
+            "description": "The asset URL. For same-organization assets (proxied through this API and token-backed), this will be a pre-signed download URL. For cross-organization assets (typical for email and display channel experiences), this will be a best-effort direct delivery URL with no embedded token. For publicly accessible assets only. May return 401/403 for private assets; use assetId to retrieve those independently. Absent when the asset reference is a bare URN with no delivery host information.",
             "type": "string",
-            "format": "uri",
-            "description": "The asset URL. For same-organization assets (proxied through this API and token-backed), this will be a pre-signed download URL. For cross-organization assets (typical for email and display channel experiences), this will be a best-effort direct delivery URL with no embedded token. For publicly accessible assets only. May return 401/403 for private assets; use assetId to retrieve those independently. Absent when the asset reference is a bare URN with no delivery host information."
+            "format": "uri"
           },
           "mimeType": {
             "type": "string"
           },
           "fieldReference": {
+            "type": "string"
+          },
+          "altText": {
             "type": "string"
           }
         },
@@ -80,34 +98,44 @@
         "type": "object",
         "properties": {
           "experienceId": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique identifier of the experience"
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "ISO 8601 timestamp when the experience was created"
           },
           "modifiedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "ISO 8601 timestamp when the experience was last modified"
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "Title of the experience"
           },
           "channel": {
             "type": "string",
             "enum": ["email"]
           },
           "externalTemplateSource": {
+            "description": "Source application name for the external template",
             "type": "string"
           },
           "externalTemplateId": {
+            "description": "ID of the external template",
             "type": "string"
           },
           "externalTemplateMetadata": {
+            "description": "Parsed metadata from the external template used to generate this experience",
             "type": "object",
             "additionalProperties": {}
           },
           "externalAssetMetadata": {
+            "description": "Parsed metadata from an external asset associated with this experience",
             "type": "object",
             "additionalProperties": {}
           },
@@ -115,7 +143,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Keywords associated with the experience"
           },
           "brands": {
             "type": "array",
@@ -128,7 +157,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Brands associated with the experience"
           },
           "personas": {
             "type": "array",
@@ -141,7 +171,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Personas associated with the experience"
           },
           "products": {
             "type": "array",
@@ -154,7 +185,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Products associated with the experience"
           },
           "campaigns": {
             "type": "array",
@@ -167,13 +199,68 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Campaigns associated with the experience"
           },
           "languages": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "BCP 47 language tags for the experience content"
+          },
+          "templateId": {
+            "description": "Asset URN of the template this experience was generated from. Absent when no template can be resolved.",
+            "type": "string"
+          },
+          "templateMetadata": {
+            "description": "Parsed metadata for the template identified by templateId. Absent when the template cannot be found.",
+            "type": "object",
+            "properties": {
+              "channel": {
+                "description": "Primary distribution channel the template was authored for.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Template title.",
+                "type": "string"
+              },
+              "keywords": {
+                "description": "Subject/keyword tags associated with the template.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "createDate": {
+                "description": "Template creation timestamp (epoch seconds).",
+                "type": "number"
+              },
+              "genstudioFieldData": {
+                "description": "Field/pod configuration for the template, parsed from JSON when possible.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "isHTML5Template": {
+                "description": "Whether the template is an HTML5 template.",
+                "type": "boolean"
+              },
+              "smartTags": {
+                "description": "Machine-generated smart tags for the template.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
           },
           "variants": {
             "type": "array",
@@ -187,7 +274,11 @@
                   "type": "boolean"
                 },
                 "asset": {
-                  "$ref": "#/components/schemas/AssetReference"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AssetReference"
+                    }
+                  ]
                 },
                 "fields": {
                   "type": "object",
@@ -252,34 +343,44 @@
         "type": "object",
         "properties": {
           "experienceId": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique identifier of the experience"
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "ISO 8601 timestamp when the experience was created"
           },
           "modifiedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "ISO 8601 timestamp when the experience was last modified"
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "Title of the experience"
           },
           "channel": {
             "type": "string",
             "enum": ["display"]
           },
           "externalTemplateSource": {
+            "description": "Source application name for the external template",
             "type": "string"
           },
           "externalTemplateId": {
+            "description": "ID of the external template",
             "type": "string"
           },
           "externalTemplateMetadata": {
+            "description": "Parsed metadata from the external template used to generate this experience",
             "type": "object",
             "additionalProperties": {}
           },
           "externalAssetMetadata": {
+            "description": "Parsed metadata from an external asset associated with this experience",
             "type": "object",
             "additionalProperties": {}
           },
@@ -287,7 +388,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Keywords associated with the experience"
           },
           "brands": {
             "type": "array",
@@ -300,7 +402,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Brands associated with the experience"
           },
           "personas": {
             "type": "array",
@@ -313,7 +416,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Personas associated with the experience"
           },
           "products": {
             "type": "array",
@@ -326,7 +430,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Products associated with the experience"
           },
           "campaigns": {
             "type": "array",
@@ -339,13 +444,68 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Campaigns associated with the experience"
           },
           "languages": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "BCP 47 language tags for the experience content"
+          },
+          "templateId": {
+            "description": "Asset URN of the template this experience was generated from. Absent when no template can be resolved.",
+            "type": "string"
+          },
+          "templateMetadata": {
+            "description": "Parsed metadata for the template identified by templateId. Absent when the template cannot be found.",
+            "type": "object",
+            "properties": {
+              "channel": {
+                "description": "Primary distribution channel the template was authored for.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Template title.",
+                "type": "string"
+              },
+              "keywords": {
+                "description": "Subject/keyword tags associated with the template.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "createDate": {
+                "description": "Template creation timestamp (epoch seconds).",
+                "type": "number"
+              },
+              "genstudioFieldData": {
+                "description": "Field/pod configuration for the template, parsed from JSON when possible.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "isHTML5Template": {
+                "description": "Whether the template is an HTML5 template.",
+                "type": "boolean"
+              },
+              "smartTags": {
+                "description": "Machine-generated smart tags for the template.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
           },
           "variants": {
             "type": "array",
@@ -359,7 +519,11 @@
                   "type": "boolean"
                 },
                 "asset": {
-                  "$ref": "#/components/schemas/AssetReference"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AssetReference"
+                    }
+                  ]
                 },
                 "fields": {
                   "type": "object",
@@ -424,33 +588,43 @@
         "type": "object",
         "properties": {
           "experienceId": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique identifier of the experience"
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "ISO 8601 timestamp when the experience was created"
           },
           "modifiedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "ISO 8601 timestamp when the experience was last modified"
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "Title of the experience"
           },
           "channel": {
             "$ref": "#/components/schemas/Channel"
           },
           "externalTemplateSource": {
+            "description": "Source application name for the external template",
             "type": "string"
           },
           "externalTemplateId": {
+            "description": "ID of the external template",
             "type": "string"
           },
           "externalTemplateMetadata": {
+            "description": "Parsed metadata from the external template used to generate this experience",
             "type": "object",
             "additionalProperties": {}
           },
           "externalAssetMetadata": {
+            "description": "Parsed metadata from an external asset associated with this experience",
             "type": "object",
             "additionalProperties": {}
           },
@@ -458,7 +632,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Keywords associated with the experience"
           },
           "brands": {
             "type": "array",
@@ -471,7 +646,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Brands associated with the experience"
           },
           "personas": {
             "type": "array",
@@ -484,7 +660,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Personas associated with the experience"
           },
           "products": {
             "type": "array",
@@ -497,7 +674,8 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Products associated with the experience"
           },
           "campaigns": {
             "type": "array",
@@ -510,13 +688,68 @@
               },
               "required": ["name"],
               "additionalProperties": false
-            }
+            },
+            "description": "Campaigns associated with the experience"
           },
           "languages": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "BCP 47 language tags for the experience content"
+          },
+          "templateId": {
+            "description": "Asset URN of the template this experience was generated from. Absent when no template can be resolved.",
+            "type": "string"
+          },
+          "templateMetadata": {
+            "description": "Parsed metadata for the template identified by templateId. Absent when the template cannot be found.",
+            "type": "object",
+            "properties": {
+              "channel": {
+                "description": "Primary distribution channel the template was authored for.",
+                "type": "string"
+              },
+              "title": {
+                "description": "Template title.",
+                "type": "string"
+              },
+              "keywords": {
+                "description": "Subject/keyword tags associated with the template.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "createDate": {
+                "description": "Template creation timestamp (epoch seconds).",
+                "type": "number"
+              },
+              "genstudioFieldData": {
+                "description": "Field/pod configuration for the template, parsed from JSON when possible.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "isHTML5Template": {
+                "description": "Whether the template is an HTML5 template.",
+                "type": "boolean"
+              },
+              "smartTags": {
+                "description": "Machine-generated smart tags for the template.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
           },
           "variants": {
             "type": "array",
@@ -530,7 +763,11 @@
                   "type": "boolean"
                 },
                 "asset": {
-                  "$ref": "#/components/schemas/AssetReference"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AssetReference"
+                    }
+                  ]
                 },
                 "fields": {
                   "type": "object",
@@ -581,6 +818,8 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
           },
           "detail": {
@@ -589,9 +828,9 @@
             "description": "A human-readable explanation specific to this occurrence of the problem."
           },
           "requestId": {
+            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
             "type": "string",
-            "minLength": 1,
-            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+            "minLength": 1
           }
         },
         "required": ["type", "title", "status", "detail"],
@@ -613,6 +852,8 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
           },
           "detail": {
@@ -621,9 +862,9 @@
             "description": "A human-readable explanation specific to this occurrence of the problem."
           },
           "requestId": {
+            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
             "type": "string",
-            "minLength": 1,
-            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+            "minLength": 1
           }
         },
         "required": ["type", "title", "status", "detail"],
@@ -645,6 +886,8 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
           },
           "detail": {
@@ -653,9 +896,9 @@
             "description": "A human-readable explanation specific to this occurrence of the problem."
           },
           "requestId": {
+            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
             "type": "string",
-            "minLength": 1,
-            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+            "minLength": 1
           }
         },
         "required": ["type", "title", "status", "detail"],
@@ -677,6 +920,8 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
           },
           "detail": {
@@ -685,9 +930,9 @@
             "description": "A human-readable explanation specific to this occurrence of the problem."
           },
           "requestId": {
+            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
             "type": "string",
-            "minLength": 1,
-            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+            "minLength": 1
           }
         },
         "required": ["type", "title", "status", "detail"],
@@ -709,6 +954,8 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
           },
           "detail": {
@@ -717,9 +964,9 @@
             "description": "A human-readable explanation specific to this occurrence of the problem."
           },
           "requestId": {
+            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
             "type": "string",
-            "minLength": 1,
-            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+            "minLength": 1
           }
         },
         "required": ["type", "title", "status", "detail"],
@@ -741,6 +988,8 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
           },
           "detail": {
@@ -749,9 +998,9 @@
             "description": "A human-readable explanation specific to this occurrence of the problem."
           },
           "requestId": {
+            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
             "type": "string",
-            "minLength": 1,
-            "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+            "minLength": 1
           }
         },
         "required": ["type", "title", "status", "detail"],
@@ -899,6 +1148,7 @@
                   ],
                   "campaigns": [],
                   "languages": ["en_US"],
+                  "templateId": "urn:aaid:aem:0d424024-4110-4dc1-9df1-8ae191272342",
                   "variants": [
                     {
                       "aspectRatio": "4:5",
@@ -1002,12 +1252,16 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 35,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
                 },
                 {
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 35,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
                   }
                 }
               ]
@@ -1021,12 +1275,12 @@
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/Channel"
+                  "$ref": "#/components/schemas/ChannelInput"
                 },
                 {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Channel"
+                    "$ref": "#/components/schemas/ChannelInput"
                   }
                 }
               ],
@@ -1041,6 +1295,7 @@
             "schema": {
               "type": "string",
               "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
               "example": "2026-01-01T00:00:00.000Z"
             },
             "in": "query",
@@ -1052,6 +1307,7 @@
             "schema": {
               "type": "string",
               "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
               "example": "2026-12-31T23:59:59.000Z"
             },
             "in": "query",
@@ -1061,10 +1317,10 @@
           },
           {
             "schema": {
+              "default": 25,
               "type": "integer",
               "minimum": 1,
               "maximum": 50,
-              "default": 25,
               "example": 25
             },
             "in": "query",
@@ -1159,33 +1415,48 @@
                         "type": "object",
                         "properties": {
                           "experienceId": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Unique identifier of the experience"
                           },
                           "createdAt": {
                             "type": "string",
-                            "format": "date-time"
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                            "description": "ISO 8601 timestamp when the experience was created"
                           },
                           "modifiedAt": {
                             "type": "string",
-                            "format": "date-time"
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                            "description": "ISO 8601 timestamp when the experience was last modified"
                           },
                           "title": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Title of the experience"
                           },
                           "channel": {
-                            "$ref": "#/components/schemas/Channel"
+                            "description": "Primary distribution channel the experience was created for",
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/Channel"
+                              }
+                            ]
                           },
                           "externalTemplateSource": {
+                            "description": "Source application name for the external template",
                             "type": "string"
                           },
                           "externalTemplateId": {
+                            "description": "ID of the external template",
                             "type": "string"
                           },
                           "externalTemplateMetadata": {
+                            "description": "Parsed metadata from the external template used to generate this experience",
                             "type": "object",
                             "additionalProperties": {}
                           },
                           "externalAssetMetadata": {
+                            "description": "Parsed metadata from an external asset associated with this experience",
                             "type": "object",
                             "additionalProperties": {}
                           },
@@ -1193,7 +1464,8 @@
                             "type": "array",
                             "items": {
                               "type": "string"
-                            }
+                            },
+                            "description": "Keywords associated with the experience"
                           },
                           "brands": {
                             "type": "array",
@@ -1206,7 +1478,8 @@
                               },
                               "required": ["name"],
                               "additionalProperties": false
-                            }
+                            },
+                            "description": "Brands associated with the experience"
                           },
                           "personas": {
                             "type": "array",
@@ -1219,7 +1492,8 @@
                               },
                               "required": ["name"],
                               "additionalProperties": false
-                            }
+                            },
+                            "description": "Personas associated with the experience"
                           },
                           "products": {
                             "type": "array",
@@ -1232,7 +1506,8 @@
                               },
                               "required": ["name"],
                               "additionalProperties": false
-                            }
+                            },
+                            "description": "Products associated with the experience"
                           },
                           "campaigns": {
                             "type": "array",
@@ -1245,13 +1520,15 @@
                               },
                               "required": ["name"],
                               "additionalProperties": false
-                            }
+                            },
+                            "description": "Campaigns associated with the experience"
                           },
                           "languages": {
                             "type": "array",
                             "items": {
                               "type": "string"
-                            }
+                            },
+                            "description": "BCP 47 language tags for the experience content"
                           }
                         },
                         "required": [
@@ -1361,6 +1638,8 @@
                     },
                     "status": {
                       "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
                       "description": "The HTTP status code ([RFC9110], Section 15) generated by the origin server for this occurrence of the problem."
                     },
                     "detail": {
@@ -1369,9 +1648,9 @@
                       "description": "A human-readable explanation specific to this occurrence of the problem."
                     },
                     "requestId": {
+                      "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself.",
                       "type": "string",
-                      "minLength": 1,
-                      "description": "A unique identifier that is assigned to the request, either by the API caller or by the service itself."
+                      "minLength": 1
                     }
                   },
                   "required": ["type", "title", "status", "detail"],
