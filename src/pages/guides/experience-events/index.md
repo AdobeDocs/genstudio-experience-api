@@ -63,7 +63,7 @@ Every event uses the CloudEvents v1.0 envelope:
 | `subject` | The `experienceId` the event is about. |
 | `data` | The event payload — see below. |
 
-The Experience API is additive-only: new optional fields may be added to `data` over time. Design your integration to ignore unknown fields so it keeps working as the payload grows.
+The GenStudio API is additive-only: new optional fields may be added to `data` over time. Design your integration to ignore unknown fields so it keeps working as the payload grows.
 
 ## Event payloads
 
