@@ -4,7 +4,7 @@
 - pages:
     - [About GenStudio API](/index.md)
     - [Getting Started](/getting-started/index.md)
-    - [Guides](/guides/experience-events/index.md)
+    - [Events](/guides/experience-events/index.md)
     - [API Reference](/api/index.md)
 
 - buttons:
@@ -15,5 +15,5 @@
     - Getting Started header
     - [Experience API Authentication](/getting-started/index.md)
     - [Technical Usage Notes](/getting-started/usage-notes/index.md)
-    - Guides header
+    - Events header
     - [Experience Events](/guides/experience-events/index.md)

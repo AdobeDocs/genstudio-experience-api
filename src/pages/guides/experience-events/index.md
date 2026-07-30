@@ -1,6 +1,6 @@
 ---
 title: Experience Events
-description: Subscribe to GenStudio Experience lifecycle events through Adobe I/O Events, and use the GenStudio Experience API to retrieve full Experience data when an event arrives.
+description: Subscribe to GenStudio Experience lifecycle events through Adobe I/O Events, and use the GenStudio API to retrieve full Experience data when an event arrives.
 hideBreadcrumbNav: true
 keywords:
   - GenStudio Events
@@ -13,9 +13,9 @@ keywords:
 
 # Experience Events
 
-GenStudio Events notify your application whenever an approved Experience is created, has its metadata updated, or is deleted. Subscribe once through Adobe I/O Events, and your integration reacts in near real time instead of polling the [GenStudio Experience API](/api/index.md).
+GenStudio Events notify your application whenever an approved Experience is created, has its metadata updated, or is deleted. Subscribe once through Adobe I/O Events, and your integration reacts in near real time instead of polling the [GenStudio API](/api/index.md).
 
-Events are intentionally lean: they tell you *what* happened and give you enough context to decide whether to act. When you need the full Experience — fields, variants, asset URLs — call [GET /experiences/{experienceId}](/api/index.md) using the `experienceId` from the event.
+Events are intentionally lean: they tell you *what* happened and give you enough context to decide whether to act. When you need the full Experience — fields, variants, asset URLs — use the event's `selfLink`, or call [GET /experiences/{experienceId}](/api/index.md) directly using the `experienceId` from the event.
 
 ## Overview
 
@@ -24,7 +24,7 @@ GenStudio Events are delivered through [Adobe I/O Events](https://developer.adob
 1. An approved Experience is created, updated, or deleted in GenStudio.
 2. GenStudio publishes a CloudEvents-formatted event to Adobe I/O Events.
 3. Adobe I/O Events delivers the event to every subscriber, by webhook, Journaling API, or Amazon EventBridge, according to their registration.
-4. Your application reads the event and, if it needs more than the event carries, calls the GenStudio Experience API for the full record.
+4. Your application reads the event and, if it needs more than the event carries, calls the GenStudio API for the full record.
 
 ## Event types
 
@@ -104,20 +104,20 @@ A deleted Experience can no longer be read back, so this event carries only the 
 
 ## Freshness
 
-The GenStudio search index is eventually consistent, so a `GET /experiences/{experienceId}` call made immediately after an event may briefly return stale data. If this matters for your use case, compare `modifiedAt` from the event's `data` against `modifiedAt` in the GET response, and retry the GET if the response is older than the event.
+The GenStudio API is eventually consistent, so a `GET /experiences/{experienceId}` call made immediately after an event may briefly return stale data. If this matters for your use case, compare `modifiedAt` from the event's `data` against `modifiedAt` in the GET response, and retry the GET if the response is older than the event.
 
 ## Delivery characteristics
 
 * **Delivery semantics** — At-least-once. Deduplicate using the event `id`.
 * **Ordering** — Not guaranteed. Use `time` and `modifiedAt` if you need to reason about sequence.
-* **Source of truth** — The GenStudio Experience API, not the event payload. Treat events as a signal to fetch or re-sync, not as the authoritative record.
+* **Source of truth** — The GenStudio API, not the event payload. Treat events as a signal to fetch or re-sync, not as the authoritative record.
 * **Max payload size** — 64 KB per event (a CloudEvents / Adobe I/O Events constraint).
 
 ## Subscribe to GenStudio Events
 
 1. Create or open a project in the [Adobe Developer Console](https://developer.adobe.com/console).
-2. Add the **GenStudio Events** provider as an Event service to your workspace.
+2. Add the **GenStudio Events** provider as an Event service to your project.
 3. Select the event types you want to receive (`created`, `metadataUpdated`, `deleted`).
 4. Choose how to consume events: webhook, Journaling API, or Amazon EventBridge.
 
-For step-by-step instructions and delivery-option details, see [Using Adobe I/O Events: GenStudio Events](https://developer.adobe.com/events/docs/guides/using/).
+For step-by-step instructions and delivery-option details, see [Using Adobe I/O Events: GenStudio Events](https://developer.adobe.com/events/docs/guides/using/genstudio/).
