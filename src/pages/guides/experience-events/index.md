@@ -15,7 +15,7 @@ keywords:
 
 GenStudio Events notify your application whenever an approved Experience is created, has its metadata updated, or is deleted. Subscribe once through Adobe I/O Events, and your integration reacts in near real time instead of polling the [GenStudio API](/api/index.md).
 
-Events are intentionally lean: they tell you *what* happened and give you enough context to decide whether to act. When you need the full Experience — fields, variants, asset URLs — use the event's `selfLink`, or call [GET /experiences/{experienceId}](/api/index.md) directly using the `experienceId` from the event.
+Events are intentionally lean: they tell you *what* happened and give you enough context to decide whether to act. When you need the full Experience — fields, variants, asset URLs — use the event's `selfLink`, or call [GET /experiences/\{experienceId\}](/api/index.md) directly using the `experienceId` from the event.
 
 ## Overview
 
