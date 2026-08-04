@@ -115,9 +115,17 @@ The GenStudio API is eventually consistent, so a `GET /experiences/{experienceId
 
 ## Subscribe to GenStudio Events
 
-1. Create or open a project in the [Adobe Developer Console](https://developer.adobe.com/console).
-2. Add the **GenStudio Events** provider as an Event service to your project.
-3. Select the event types you want to receive (`created`, `metadataUpdated`, `deleted`).
-4. Choose how to consume events: webhook, Journaling API, or Amazon EventBridge.
+1. Visit [https://developer.adobe.com/console/projects](https://developer.adobe.com/console/projects) and create or open a project.
+2. Press **Add to Project** and then **Event**. This opens the **Add Events** dialog.
+3. Select **GenStudio Events** from the list of available providers.
+4. Select the event types you want to receive (`Experience Created`, `Experience Metadata Updated`, `Experience Deleted`).
+5. Choose an OAuth Server-to-Server credential (or create one) for the registration.
+6. Provide a name and description for your event registration.
+7. Choose how to consume the events:
+   * **Adobe I/O Events Webhooks** — receive events as HTTP POST requests to a URL you control.
+   * **Adobe I/O Journaling API** — pull events at your own cadence.
+   * **Amazon EventBridge** — route events into your AWS account.
 
-For step-by-step instructions and delivery-option details, see [Using Adobe I/O Events: GenStudio Events](https://developer.adobe.com/events/docs/guides/using/genstudio/).
+For debugging, GenStudio events arriving for your organization appear in the **Event Browser** tab of your registration, where you can inspect delivery status and payloads.
+
+For general background on consuming Adobe I/O Events, see [Introduction to Adobe I/O Events Webhooks](https://developer.adobe.com/events/docs/guides/) and [Introduction to Journaling](https://developer.adobe.com/events/docs/guides/journaling-intro/).
