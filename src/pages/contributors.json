@@ -1,7 +1,7 @@
 {
-  "total": 7,
+  "total": 8,
   "offset": 0,
-  "limit": 7,
+  "limit": 8,
   "data": [
     {
       "page": "/",
@@ -23,10 +23,11 @@
     {
       "page": "/config",
       "avatars": [
+        "https://avatars.githubusercontent.com/u/2250964?v=4",
         "https://avatars.githubusercontent.com/u/195011431?v=4",
         "https://avatars.githubusercontent.com/u/41382203?v=4"
       ],
-      "lastUpdated": "5/22/2026"
+      "lastUpdated": "8/6/2026"
     },
     {
       "page": "/getting-started/",
@@ -56,6 +57,13 @@
         "https://avatars.githubusercontent.com/u/41382203?v=4"
       ],
       "lastUpdated": "5/13/2026"
+    },
+    {
+      "page": "/guides/experience-events/",
+      "avatars": [
+        "https://avatars.githubusercontent.com/u/2250964?v=4"
+      ],
+      "lastUpdated": "8/6/2026"
     }
   ],
   ":type": "sheet"
